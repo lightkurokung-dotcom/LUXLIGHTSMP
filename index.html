@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808"><title>LUXLIGHT SMP | Owner Control</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#111;--panel2:#171717;--line:#292929;--muted:#9a9a9a;--white:#f5f5f5;--green:#56d58a;--red:#ff6d6d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#252525 0,#080808 48%);color:var(--white);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#090909ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);padding:15px max(4vw,16px);display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:3px;font-size:19px}.brand span{color:#aaa}.edition{font-size:11px;color:#bbb;border:1px solid #333;border-radius:30px;padding:7px 10px}
+main{width:min(1100px,94vw);margin:28px auto 60px}.hero{text-align:center;padding:34px 12px 28px}.eyebrow{letter-spacing:4px;color:#999;font-size:11px}.hero h1{font-size:clamp(35px,8vw,66px);letter-spacing:5px;margin:12px 0}.hero p{color:var(--muted);line-height:1.7;margin:0 auto;max-width:650px}
+.card{background:linear-gradient(145deg,#151515,#0e0e0e);border:1px solid var(--line);border-radius:17px;padding:19px;margin:13px 0}.card h2{font-size:15px;margin:0 0 14px;letter-spacing:.4px}.muted{color:var(--muted)}.small{font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.status{display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;border-radius:50%;background:#777}.dot.on{background:var(--green);box-shadow:0 0 12px #56d58a88}.dot.off{background:var(--red)}
+button,.btn{border:1px solid #eee;background:#f4f4f4;color:#080808;font-weight:800;padding:12px 16px;border-radius:10px;cursor:pointer;font-size:13px}button.secondary{background:#191919;color:#eee;border-color:#383838}button.danger{background:#271313;color:#ffb0b0;border-color:#5c2929}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.address{font-weight:750;overflow-wrap:anywhere;margin:5px 0 12px}
+input,textarea,select{width:100%;background:#080808;color:#eee;border:1px solid #393939;border-radius:10px;padding:12px;font:inherit}textarea{min-height:130px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}label{display:block;color:#bbb;font-size:12px;margin:10px 0 6px}.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}.tab{white-space:nowrap;background:#141414;color:#ccc;border:1px solid #333}.tab.active{background:#f4f4f4;color:#080808;border-color:#eee}.panel{display:none}.panel.active{display:block}.notice{border:1px solid #343434;background:#101010;color:#aaa;padding:13px;border-radius:12px;font-size:12px;line-height:1.65;margin-top:12px}.login{max-width:500px;margin:30px auto}.hidden{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080808;border:1px solid #292929;border-radius:10px;padding:12px;color:#ddd;font-size:12px;max-height:330px;overflow:auto}.item{padding:12px;border:1px solid #292929;border-radius:10px;margin:8px 0;background:#0b0b0b}.item strong{display:block}.footer{text-align:center;color:#666;font-size:11px;padding:25px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding-top:25px}.card{padding:16px}header{padding:13px 15px}.brand{font-size:16px}}
+</style></head>
+<body>
+<header><div class="brand">LUX<span>LIGHT</span> SMP</div><div class="edition">BEDROCK · OWNER CONSOLE</div></header>
+<main>
+<section class="hero"><div class="eyebrow">YOUR WORLD. YOUR RULES.</div><h1>LUXLIGHT SMP</h1><p>ศูนย์ควบคุมเซิร์ฟเวอร์ Minecraft Bedrock ของคุณ<br>จัดการสถานะ ผู้เล่น คำสั่ง Add-ons ไฟล์ และการสำรองข้อมูล</p></section>
+
+<section id="loginView" class="card login">
+<h2>OWNER LOGIN</h2><p class="muted small">เข้าสู่ระบบด้วยรหัสเจ้าของที่คุณกำหนดไว้ใน Cloudflare Pages Secrets</p>
+<label for="password">รหัสเจ้าของเว็บไซต์</label><input id="password" type="password" autocomplete="current-password" placeholder="Owner password">
+<div class="actions" style="margin-top:13px"><button id="loginBtn">เข้าสู่ Owner Panel</button></div><p id="loginMsg" class="muted small"></p>
+<div class="notice">รหัสนี้เป็นรหัสของเว็บไซต์ ไม่ใช่รหัสผ่าน mcfreehost และ API Token จะถูกเก็บไว้ฝั่งเซิร์ฟเวอร์เท่านั้น</div>
+</section>
+
+<section id="appView" class="hidden">
+<div class="row"><div><div class="status"><i id="dot" class="dot"></i><strong id="statusText">ยังไม่ได้ตรวจสอบสถานะ</strong></div><div id="serverLabel" class="muted small">กำลังโหลดเซิร์ฟเวอร์...</div></div><div class="actions"><button class="secondary" id="refreshBtn">รีเฟรช</button><button class="secondary" id="logoutBtn">ออกจากระบบ</button></div></div>
+<div class="grid">
+<div class="card"><h2>SERVER POWER</h2><div class="actions"><button id="startBtn">START</button><button class="secondary" id="restartBtn">RESTART</button><button class="danger" id="stopBtn">STOP</button></div><p class="muted small">การสั่งงานจะส่งไปยัง mcfreehost API จริงเมื่อกำหนดค่าครบ</p></div>
+<div class="card"><h2>SERVER ADDRESS</h2><div class="address">bedrock.mc-a02c57.mc.mcfreehost.com</div><div class="row"><span class="muted small">Port: 17569</span><button class="secondary" id="copyBtn">คัดลอกที่อยู่</button></div></div>
+</div>
+<nav class="tabs" aria-label="Owner sections">
+<button class="tab active" data-tab="overview">ภาพรวม</button><button class="tab" data-tab="players">ผู้เล่น</button><button class="tab" data-tab="console">Console</button><button class="tab" data-tab="packs">Add-ons</button><button class="tab" data-tab="settings">ตั้งค่าเกม</button><button class="tab" data-tab="files">ไฟล์</button><button class="tab" data-tab="backups">Backups</button><button class="tab" data-tab="advanced">คำขอ API</button>
+</nav>
+<section id="overview" class="panel active">
+<div class="grid"><div class="card"><h2>SERVER STATUS</h2><div id="statusDetail" class="muted">กดรีเฟรชเพื่อตรวจสอบสถานะ</div></div><div class="card"><h2>PLAYER COUNT</h2><div id="playerCount" style="font-size:30px;font-weight:900">—</div><div class="muted small">ข้อมูลจาก API ของโฮสต์เมื่อมีสิทธิ์</div></div></div>
+<div class="card"><h2>เริ่มต้นใช้งาน</h2><p class="muted small">1) สร้าง API Access ใน mcfreehost → Profile → API 2) เพิ่ม Secrets ใน Cloudflare 3) กดรีเฟรชเพื่อโหลดเซิร์ฟเวอร์และสถานะ</p></div>
+</section>
+<section id="players" class="panel"><div class="card"><div class="row"><h2>PLAYER MANAGER</h2><button class="secondary" id="playersLoad">โหลดรายชื่อ</button></div><div id="playersList" class="muted small">ยังไม่ได้โหลดข้อมูล</div><label>คำสั่งจัดการผู้เล่น (JSON)</label><textarea id="playerPayload">{\n  "player_name": "PLAYER_NAME"\n}</textarea><div class="actions"><button class="secondary" data-action="player_kick" data-payload="playerPayload">KICK</button><button class="danger" data-action="player_ban" data-payload="playerPayload">BAN</button><button class="secondary" data-action="players_broadcast" data-payload="broadcastPayload">BROADCAST</button></div><label>ข้อความประกาศ</label><input id="broadcastPayload" value="ยินดีต้อนรับสู่ LUXLIGHT SMP"></div></section>
+<section id="console" class="panel"><div class="card"><h2>SERVER CONSOLE</h2><label>คำสั่ง Minecraft</label><input id="command" placeholder="เช่น time set day"><div class="actions" style="margin-top:10px"><button id="sendCommand">ส่งคำสั่ง</button><button class="secondary" id="readConsole">โหลด Console</button></div><pre id="consoleOutput">Console output จะแสดงที่นี่</pre><div class="notice">ส่งเฉพาะคำสั่งที่คุณเข้าใจและมีสิทธิ์ใช้ การรองรับคำสั่งขึ้นกับซอฟต์แวร์และสิทธิ์ของเซิร์ฟเวอร์</div></div></section>
+<section id="packs" class="panel"><div class="card"><div class="row"><h2>BEDROCK ADD-ONS</h2><button class="secondary" id="packsLoad">โหลด Packs</button></div><div id="packsList" class="muted small">ยังไม่ได้โหลดข้อมูล</div><label>ข้อมูลติดตั้ง Pack (JSON ตามเอกสาร API)</label><textarea id="packPayload">{\n  "pack_id": "PACK_ID"\n}</textarea><div class="actions"><button data-action="bedrock_pack_install" data-payload="packPayload">ติดตั้ง Pack</button><button class="secondary" data-action="bedrock_pack_enable" data-payload="packPayload">เปิดใช้งาน</button><button class="secondary" data-action="bedrock_pack_disable" data-payload="packPayload">ปิดใช้งาน</button><button class="danger" data-action="bedrock_pack_remove" data-payload="packPayload">ลบ Pack</button></div><div class="notice">ส่วนนี้จัดการ Bedrock Add-ons / Behavior Packs / Resource Packs ตามรายการที่โฮสต์รองรับ ไม่ใช่ Java mods</div></div></section>
+<section id="settings" class="panel"><div class="card"><div class="row"><h2>GAME SETTINGS</h2><button class="secondary" id="settingsLoad">อ่านค่าปัจจุบัน</button></div><label>ตั้งค่าที่ต้องการส่ง (JSON)</label><textarea id="settingsPayload">{\n  "key": "value"\n}</textarea><div class="actions"><button id="settingsSave">บันทึกการตั้งค่า</button></div><div class="notice">รูปแบบ key/value และชื่อฟิลด์ต้องตรงกับ schema ของ mcfreehost API และชนิดเซิร์ฟเวอร์ หาก API ปฏิเสธจะแสดงข้อผิดพลาดให้ตรวจสอบก่อนแก้ไขอีกครั้ง</div><pre id="settingsOutput">ยังไม่ได้อ่านการตั้งค่า</pre></div></section>
+<section id="files" class="panel"><div class="card"><div class="row"><h2>FILE MANAGER</h2><button class="secondary" id="filesLoad">แสดงไฟล์</button></div><label>พาธ (ถ้าจำเป็นตาม API)</label><input id="filePath" value="/"><pre id="filesOutput">รายการไฟล์จะแสดงที่นี่</pre><label>คำขอจัดการไฟล์ (JSON)</label><textarea id="filePayload">{\n  "path": "/server.properties",\n  "content": "value"\n}</textarea><div class="actions"><button data-action="file_read" data-payload="filePayload">อ่านไฟล์</button><button data-action="file_write" data-payload="filePayload">เขียนไฟล์</button><button data-action="file_decompress" data-payload="filePayload">แตกไฟล์</button></div><div class="notice">ระวัง: การเขียน ลบ หรือแตกไฟล์อาจทำให้เซิร์ฟเวอร์ทำงานผิดปกติ ควรสำรองข้อมูลก่อน</div></div></section>
+<section id="backups" class="panel"><div class="card"><div class="row"><h2>BACKUP MANAGER</h2><button class="secondary" id="backupsLoad">ดู Backups</button></div><div id="backupsList" class="muted small">ยังไม่ได้โหลดข้อมูล</div><div class="actions"><button id="backupCreate">สร้าง Backup</button></div><label>คำขอกู้คืน (JSON ตาม API)</label><textarea id="backupPayload">{\n  "backup_id": "BACKUP_ID"\n}</textarea><div class="actions"><button class="danger" data-action="backup_restore" data-payload="backupPayload">กู้คืน Backup</button></div><div class="notice">การกู้คืนอาจเขียนทับข้อมูลโลกปัจจุบัน โปรดตรวจสอบและสำรองข้อมูลก่อนทุกครั้ง</div></div></section>
+<section id="advanced" class="panel"><div class="card"><h2>API ACTION CONSOLE</h2><p class="muted small">สำหรับ action อื่นที่เปิดสิทธิ์ไว้ใน API Token โปรดตรวจสอบชื่อ action และ JSON schema จากเอกสาร mcfreehost ก่อนส่ง</p><label>Action name</label><input id="customAction" placeholder="เช่น settings_read"><label>Payload JSON</label><textarea id="customPayload">{}</textarea><button id="customSend">ส่งคำขอ API</button><pre id="apiOutput">ผลลัพธ์จะแสดงที่นี่</pre></div></section>
+</section>
+<div class="footer">LUXLIGHT SMP · YOUR WORLD. YOUR RULES.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,body){const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+function showMsg(id,msg){$(id).textContent=msg}
+function pretty(id,data){$(id).textContent=JSON.stringify(data,null,2)}
+async function action(name,payload={}){const d=await api('action',{action:name,payload});return d}
+function parseJson(id){try{return JSON.parse($(id).value||'{}')}catch(e){throw new Error('JSON ไม่ถูกต้อง: '+e.message)}}
+async function loadServers(){const d=await action('servers_list',{});const list=d.data?.servers||d.data||[];let arr=Array.isArray(list)?list:[];if(arr.length){const s=arr[0];$('serverLabel').textContent='เซิร์ฟเวอร์: '+(s.name||s.server_name||s.id||'พบเซิร์ฟเวอร์');}else $('serverLabel').textContent='โหลดรายการเซิร์ฟเวอร์แล้ว · ตรวจสอบ API permissions';}
+async function refresh(){try{const d=await action('servers_list',{});pretty('statusDetail',d);const list=d.data?.servers||d.data||[];const arr=Array.isArray(list)?list:[];if(arr.length){const s=arr[0];$('serverLabel').textContent=(s.name||s.server_name||'LUXLIGHT SMP')+' · '+(s.id||s.server_id||'');}try{const st=await action('server_status',{});pretty('statusDetail',st);const state=JSON.stringify(st).toLowerCase();const online=state.includes('online')||state.includes('"running":true');$('dot').className='dot '+(online?'on':'off');$('statusText').textContent=online?'สถานะ: ONLINE':'ตรวจสอบสถานะแล้ว';}catch(e){$('statusText').textContent='โหลดรายการแล้ว แต่ยังอ่านสถานะไม่ได้';} }catch(e){$('statusText').textContent='เชื่อม API ไม่สำเร็จ';$('dot').className='dot off';$('statusDetail').textContent=e.message;}}
+async function runAndShow(name,payload,target='apiOutput'){try{const d=await action(name,payload);pretty(target,d);return d}catch(e){showMsg(target,e.message);throw e}}
+$('loginBtn').onclick=async()=>{showMsg('loginMsg','กำลังตรวจสอบ...');try{await api('login',{password:$('password').value});$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('password').value='';await refresh()}catch(e){showMsg('loginMsg',e.message)}};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+$('logoutBtn').onclick=async()=>{try{await api('logout',{})}catch{}$('appView').classList.add('hidden');$('loginView').classList.remove('hidden')};
+$('refreshBtn').onclick=refresh;
+$('copyBtn').onclick=()=>navigator.clipboard?.writeText('bedrock.mc-a02c57.mc.mcfreehost.com:17569');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+$('startBtn').onclick=()=>runAndShow('server_start',{}).then(refresh).catch(()=>{});
+$('stopBtn').onclick=()=>{if(confirm('ยืนยันปิดเซิร์ฟเวอร์ LUXLIGHT SMP?'))runAndShow('server_stop',{}).then(refresh).catch(()=>{})};
+$('restartBtn').onclick=()=>{if(confirm('ยืนยันรีสตาร์ตเซิร์ฟเวอร์?'))runAndShow('server_restart',{}).then(refresh).catch(()=>{})};
+$('playersLoad').onclick=async()=>{try{const d=await action('players_list',{});pretty('playersList',d)}catch(e){showMsg('playersList',e.message)}};
+$('readConsole').onclick=()=>runAndShow('console_read',{},'consoleOutput').catch(()=>{});
+$('sendCommand').onclick=()=>{const cmd=$('command').value.trim();if(!cmd)return;runAndShow('console_command',{command:cmd},'consoleOutput').catch(()=>{})};
+$('packsLoad').onclick=()=>runAndShow('bedrock_packs_list',{},'packsList').catch(()=>{});
+$('settingsLoad').onclick=()=>runAndShow('settings_read',{},'settingsOutput').catch(()=>{});
+$('settingsSave').onclick=()=>{try{runAndShow('settings_update',parseJson('settingsPayload'),'settingsOutput').catch(()=>{})}catch(e){showMsg('settingsOutput',e.message)}};
+$('filesLoad').onclick=()=>runAndShow('files_list',{path:$('filePath').value},'filesOutput').catch(()=>{});
+$('backupsLoad').onclick=()=>runAndShow('backups_list',{},'backupsList').catch(()=>{});
+$('backupCreate').onclick=()=>runAndShow('backup_create',{},'backupsList').catch(()=>{});
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{try{let p;if(b.dataset.payload==='broadcastPayload')p={message:$(b.dataset.payload).value};else p=parseJson(b.dataset.payload);runAndShow(b.dataset.action,p).catch(()=>{})}catch(e){alert(e.message)}});
+$('customSend').onclick=()=>{try{runAndShow($('customAction').value.trim(),parseJson('customPayload'))}catch(e){showMsg('apiOutput',e.message)}};
+(async()=>{try{const d=await api('me');if(d.authenticated){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');refresh()}}catch{}})();
+</script></body></html>
